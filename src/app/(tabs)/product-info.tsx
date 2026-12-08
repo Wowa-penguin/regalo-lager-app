@@ -117,7 +117,9 @@ export default function ProductInfoTab() {
   const renderResult = ({ item }: { item: Product }) => (
     <Pressable style={tabStyles.card} onPress={() => select(item)}>
       <View style={tabStyles.cardInfo}>
-        <Text style={tabStyles.productName}>{item.name || item.product_id}</Text>
+        <Text style={tabStyles.productName}>
+          {item.name || item.product_id}
+        </Text>
         <Text style={tabStyles.productMeta}>
           {item.product_id} · {getCategoryName(item.category)} · magn:{" "}
           {fmt(item.total_quantity)}
@@ -138,9 +140,19 @@ export default function ProductInfoTab() {
         <Text style={styles.detailName}>{p.name || p.product_id}</Text>
         <Text style={styles.detailId}>{p.product_id}</Text>
 
-        <View style={[styles.stockBox, stock > 0 ? styles.stockOk : styles.stockEmpty]}>
+        <View
+          style={[
+            styles.stockBox,
+            stock > 0 ? styles.stockOk : styles.stockEmpty,
+          ]}
+        >
           <Text style={styles.stockLabel}>Magn á lager</Text>
-          <Text style={[styles.stockValue, stock > 0 ? styles.stockValueOk : styles.stockValueEmpty]}>
+          <Text
+            style={[
+              styles.stockValue,
+              stock > 0 ? styles.stockValueOk : styles.stockValueEmpty,
+            ]}
+          >
             {fmt(p.total_quantity)} {p.unit ?? ""}
           </Text>
         </View>
@@ -156,7 +168,13 @@ export default function ProductInfoTab() {
           }
         />
         <InfoRow label="Kostnaðarverð" value={fmtPrice(p.cost_price)} />
-        <InfoRow label="Lágmark / Hámark"value={`${fmt(p.min_stock)} / ${fmt(p.max_stock)}`} />
+        <InfoRow label="Einingaverð" value={fmtPrice(p.unit_price)} />
+        <InfoRow label="Einingaverð 2" value={fmtPrice(p.unit_price_2)} />
+        <InfoRow label="Einingaverð 3" value={fmtPrice(p.unit_price_3)} />
+        <InfoRow
+          label="Lágmark / Hámark"
+          value={`${fmt(p.min_stock)} / ${fmt(p.max_stock)}`}
+        />
         <InfoRow label="Strikamerki (ERP)" value={p.barcode || "—"} />
         <InfoRow
           label="Skráð strikamerki"
@@ -168,13 +186,19 @@ export default function ProductInfoTab() {
         />
         <InfoRow
           label="Röðun"
-          value={sortPos !== -1 ? `${sortPos + 1} / ${sortList!.length}` : "Ekki raðað"}
+          value={
+            sortPos !== -1
+              ? `${sortPos + 1} / ${sortList!.length}`
+              : "Ekki raðað"
+          }
           last
         />
 
         <Pressable
           style={styles.linkButton}
-          onPress={() => WebBrowser.openBrowserAsync(regaloSearchUrl(p.product_id))}
+          onPress={() =>
+            WebBrowser.openBrowserAsync(regaloSearchUrl(p.product_id))
+          }
         >
           <Text style={styles.linkButtonText}>Opna á regalo.is ↗</Text>
         </Pressable>
@@ -223,7 +247,11 @@ export default function ProductInfoTab() {
         contentContainerStyle={tabStyles.list}
         keyboardShouldPersistTaps="handled"
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#208AEF" />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={refresh}
+            tintColor="#208AEF"
+          />
         }
       >
         {notFound !== null && (
@@ -268,7 +296,10 @@ export default function ProductInfoTab() {
           clearButtonMode="while-editing"
         />
         {!USE_ZEBRA && (
-          <Pressable style={styles.scanButton} onPress={() => setScanOpen(true)}>
+          <Pressable
+            style={styles.scanButton}
+            onPress={() => setScanOpen(true)}
+          >
             <Text style={styles.scanButtonText}>Skanna</Text>
           </Pressable>
         )}
@@ -287,7 +318,15 @@ export default function ProductInfoTab() {
   );
 }
 
-function InfoRow({ label, value, last }: { label: string; value: string; last?: boolean }) {
+function InfoRow({
+  label,
+  value,
+  last,
+}: {
+  label: string;
+  value: string;
+  last?: boolean;
+}) {
   return (
     <View style={[styles.infoRow, last && styles.infoRowLast]}>
       <Text style={styles.infoLabel}>{label}</Text>

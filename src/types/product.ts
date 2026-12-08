@@ -8,7 +8,11 @@ export interface Product {
   barcode?: string | null;
   min_stock?: number;
   max_stock?: number;
-  cost_price?: number | null; // null = ERP hasn't sent a cost price
+  // Prices: null = ERP hasn't sent this value
+  cost_price?: number | null;
+  unit_price?: number | null;
+  unit_price_2?: number | null;
+  unit_price_3?: number | null;
 }
 
 export interface MissingProductType {
