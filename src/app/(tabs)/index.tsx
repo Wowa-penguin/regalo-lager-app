@@ -10,7 +10,7 @@ import { FinishedOrder } from "@/types/finishedOrder";
 import { Message } from "@/types/message";
 import { Order } from "@/types/order";
 import { Redirect, router, useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -75,20 +75,15 @@ export default function Index() {
     }
   };
 
-  useEffect(() => {
-    if (user.username) loadOrders();
-  }, [user.username]);
-
+  // The only loader for this screen. useFocusEffect also fires on the first
+  // mount, so a separate useEffect would fetch everything twice. First load
+  // shows the spinner; returning to the screen refreshes silently.
+  const hasLoadedRef = useRef(false);
   useFocusEffect(
     useCallback(() => {
       if (!user.username) return;
-      Promise.all([fetchOrders(), fetchAllFinishedOrders(), fetchParties().catch(() => [] as Party[])])
-        .then(([ordersData, finishedData, partiesData]) => {
-          setOrders(ordersData);
-          setFinishedOrders(finishedData);
-          setParties(partiesData);
-        })
-        .catch(() => {});
+      loadOrders(hasLoadedRef.current);
+      hasLoadedRef.current = true;
     }, [user.username]),
   );
 
@@ -144,7 +139,12 @@ export default function Index() {
   ]);
 
   const openPartyMap = useMemo(
-    () => new Map(parties.filter((p) => p.status === "open").map((p) => [p.invoice_number, p])),
+    () =>
+      new Map(
+        parties
+          .filter((p) => p.status === "open")
+          .map((p) => [p.invoice_number, p]),
+      ),
     [parties],
   );
 
@@ -160,8 +160,13 @@ export default function Index() {
             text: "Taka þátt",
             onPress: async () => {
               try {
-                const result = await joinParty(openParty.party_id, user.username);
-                await createInvoiceNotes(invoice_number, user.username).catch(() => {});
+                const result = await joinParty(
+                  openParty.party_id,
+                  user.username,
+                );
+                await createInvoiceNotes(invoice_number, user.username).catch(
+                  () => {},
+                );
                 router.push({
                   pathname: "/order/[id]",
                   params: {
