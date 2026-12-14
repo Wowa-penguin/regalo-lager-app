@@ -204,7 +204,9 @@ export default function StockCountTab() {
   const renderResult = ({ item }: { item: Product }) => (
     <Pressable style={tabStyles.card} onPress={() => select(item)}>
       <View style={tabStyles.cardInfo}>
-        <Text style={tabStyles.productName}>{item.name || item.product_id}</Text>
+        <Text style={tabStyles.productName}>
+          {item.name || item.product_id}
+        </Text>
         <Text style={tabStyles.productMeta}>{item.product_id}</Text>
       </View>
     </Pressable>
@@ -214,6 +216,7 @@ export default function StockCountTab() {
     <View style={styles.card}>
       <Text style={styles.name}>{p.name || p.product_id}</Text>
       <Text style={styles.code}>{p.product_id}</Text>
+      <Text style={styles.quantity}>Skráð á lager: {p.total_quantity}</Text>
 
       {savedMsg && (
         <View style={styles.savedBox}>
@@ -239,7 +242,10 @@ export default function StockCountTab() {
           editable={!saving}
         />
         <Pressable
-          style={[styles.saveButton, (saving || !qty) && styles.saveButtonDisabled]}
+          style={[
+            styles.saveButton,
+            (saving || !qty) && styles.saveButtonDisabled,
+          ]}
           onPress={save}
           disabled={saving || !qty}
         >
@@ -391,7 +397,10 @@ export default function StockCountTab() {
           clearButtonMode="while-editing"
         />
         {!USE_ZEBRA && (
-          <Pressable style={styles.scanButton} onPress={() => setScanOpen(true)}>
+          <Pressable
+            style={styles.scanButton}
+            onPress={() => setScanOpen(true)}
+          >
             <Text style={styles.scanButtonText}>Skanna</Text>
           </Pressable>
         )}
@@ -451,6 +460,12 @@ const styles = StyleSheet.create({
   code: {
     fontSize: 14,
     color: "#888",
+    marginTop: -8,
+  },
+  quantity: {
+    fontSize: 14,
+    fontWeight: "500",
+    color: "#1a1a1a",
     marginTop: -8,
   },
   savedBox: {
