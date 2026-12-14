@@ -11,6 +11,7 @@ const NAV_ITEMS: {
     | "/product-info"
     | "/sort"
     | "/sendingar"
+    | "/talning"
     | "/multi-pick/setup";
 }[] = [
   { label: "Pantanir", path: "/" },
@@ -20,6 +21,7 @@ const NAV_ITEMS: {
   { label: "Röðun", path: "/sort" },
   { label: "Sendingar", path: "/sendingar" },
   { label: "Fjöltínsla", path: "/multi-pick/setup" },
+  { label: "Vörutalning", path: "/talning" },
 ];
 
 interface Props {

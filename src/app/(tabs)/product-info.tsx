@@ -38,9 +38,13 @@ const fmt = (value: number | string | null | undefined): string => {
 
 // Icelandic money format: 12345.5 → "12.345,50 kr." (manual — Hermes' Intl
 // support varies between Android builds). null/undefined → "—".
-const fmtPrice = (value: number | string | null | undefined): string => {
+const fmtPrice = (
+  value: number | string | null | undefined,
+  vsk: boolean,
+): string => {
   if (value === null || value === undefined || value === "") return "—";
-  const n = Number(value);
+  let n = Number(value);
+  if (vsk) n *= 1.24;
   if (!Number.isFinite(n)) return "—";
   const [int, dec] = Math.abs(n).toFixed(2).split(".");
   const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -167,13 +171,18 @@ export default function ProductInfoTab() {
               : "—"
           }
         />
-        <InfoRow label="Kostnaðarverð" value={fmtPrice(p.cost_price)} />
-        <InfoRow label="Einingaverð" value={fmtPrice(p.unit_price)} />
-        <InfoRow label="Einingaverð 2" value={fmtPrice(p.unit_price_2)} />
-        <InfoRow label="Einingaverð 3" value={fmtPrice(p.unit_price_3)} />
+        <InfoRow label="Einingaverð" value={fmtPrice(p.unit_price, false)} />
         <InfoRow
-          label="Lágmark / Hámark"
-          value={`${fmt(p.min_stock)} / ${fmt(p.max_stock)}`}
+          label="Einingaverð 2"
+          value={fmtPrice(p.unit_price_2, false)}
+        />
+        <InfoRow
+          label="Einingaverð 3"
+          value={fmtPrice(p.unit_price_3, false)}
+        />
+        <InfoRow
+          label="Einingaverð 3 24%vsk"
+          value={fmtPrice(p.unit_price_3, true)}
         />
         <InfoRow label="Strikamerki (ERP)" value={p.barcode || "—"} />
         <InfoRow
